@@ -1,0 +1,928 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1f3a5f">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Sai Kripa">
+<title>साँईकृपा ट्रांसपोर्ट सर्विस – Bilty</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+:root { --navy:#1f3a5f; --navy2:#243b63; --bg:#eef2f6; --card:#fff; --text:#1f2937; --muted:#5b6775; --border:#d5dee8; --shade:#d5e0ea; }
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body { margin:0; padding:0; overflow-x:hidden; }
+body { background:var(--bg); color:var(--text); font-family:"Noto Sans","Noto Sans Devanagari",system-ui,-apple-system,sans-serif; font-size:16px; }
+.appbar { position:sticky; top:0; z-index:20; background:var(--navy); color:#fff; padding:12px 14px; display:flex; align-items:center; gap:10px; box-shadow:0 2px 6px rgba(0,0,0,.18); }
+.appbar .logo { width:38px; height:38px; border-radius:10px; background:#fff; color:var(--navy); display:flex; align-items:center; justify-content:center; font-weight:900; font-size:15px; flex:0 0 auto; }
+.appbar h1 { margin:0; font-size:18px; font-weight:800; line-height:1.15; }
+.appbar .sub { font-size:12px; opacity:.9; }
+.appbar .recbtn { margin-left:auto; background:#fff; color:var(--navy); border:none; border-radius:10px; font:inherit; font-weight:800; font-size:14px; padding:8px 12px; min-height:40px; }
+.wrap { max-width:680px; margin:0 auto; padding:12px 12px 170px; }
+.card { background:var(--card); border:1px solid var(--border); border-radius:14px; padding:14px; margin-bottom:12px; }
+.card h2 { margin:0 0 10px; font-size:16px; color:var(--navy); font-weight:800; }
+label { display:block; font-size:13px; font-weight:700; color:#3d4b5c; margin:0 0 4px; }
+input, select, textarea { width:100%; font:inherit; font-size:17px; padding:11px 12px; border:1.5px solid #c9d5e2; border-radius:10px; background:#fff; color:var(--text); min-height:48px; }
+input:focus, select:focus { outline:none; border-color:var(--navy); box-shadow:0 0 0 3px rgba(31,58,95,.15); }
+.grid2 { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+.grid3 { display:grid; grid-template-columns:1fr 1fr 1fr; gap:8px; }
+.field { margin-bottom:10px; }
+.field:last-child { margin-bottom:0; }
+.hint { font-size:12px; color:var(--muted); margin-top:4px; line-height:1.35; }
+.item { border:1.5px solid #d5e0ea; border-radius:12px; padding:12px; margin-bottom:10px; background:#f8fbfe; }
+.item .ih { display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; }
+.item .ih .n { font-weight:800; color:var(--navy); font-size:14px; }
+.rm { border:none; background:#fde8e8; color:#b91c1c; width:40px; height:40px; border-radius:50%; font-size:22px; line-height:1; font-weight:700; }
+.chips { display:flex; flex-wrap:wrap; gap:6px; margin-top:6px; }
+.chip { border:1.5px solid #b7c7d8; background:#fff; color:var(--navy); border-radius:999px; font:inherit; font-size:13px; font-weight:700; padding:7px 10px; min-height:38px; }
+.calc { margin-top:8px; background:#eef3f8; border-radius:8px; padding:8px 10px; font-size:14px; font-weight:700; color:var(--navy); }
+.btn { font:inherit; font-weight:800; border-radius:12px; border:none; min-height:50px; padding:10px 14px; font-size:16px; cursor:pointer; display:inline-flex; align-items:center; justify-content:center; gap:6px; }
+.btn.block { width:100%; }
+.btn.primary { background:var(--navy); color:#fff; }
+.btn.secondary { background:#fff; color:var(--navy); border:1.5px solid #b7c7d8; }
+.btn.danger { background:#fff; color:#b91c1c; border:1.5px solid #f1a9a9; }
+.btn:disabled { opacity:.55; }
+.bottombar { position:fixed; left:0; right:0; bottom:0; z-index:15; background:rgba(255,255,255,.96); border-top:1px solid var(--border); padding:10px 12px calc(10px + env(safe-area-inset-bottom)); }
+.bottombar .inner { max-width:680px; margin:0 auto; }
+.err { color:#b91c1c; font-size:13px; font-weight:700; margin-top:4px; display:none; }
+input.bad { border-color:#b91c1c; }
+.taxopts { display:grid; grid-template-columns:1fr 1fr 1fr; gap:8px; }
+.taxopts label { display:flex; align-items:center; justify-content:center; gap:6px; border:1.5px solid #c9d5e2; border-radius:10px; min-height:48px; margin:0; font-size:14px; background:#fff; }
+.taxopts input { width:18px; height:18px; min-height:0; }
+.formula { background:#f4f7fb; border:1px dashed #b7c7d8; border-radius:10px; padding:10px; font-size:14px; line-height:1.45; margin-top:8px; }
+.formula b { color:var(--navy); }
+#billView { display:none; }
+body.show-bill #formView, body.show-bill #bottombar { display:none !important; }
+body.show-bill #billView { display:block; }
+.billwrap { max-width:900px; margin:0 auto; padding:12px 10px 40px; }
+.dlrow { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:8px; }
+.actions3 { display:grid; grid-template-columns:1fr 1fr 1fr; gap:8px; margin-top:10px; }
+.status { text-align:center; font-size:13px; font-weight:700; color:var(--muted); min-height:18px; margin:4px 0 8px; }
+.status.ok { color:#166534; }
+.status.bad { color:#b91c1c; }
+.stage { width:100%; overflow:hidden; background:#fff; border:1px solid var(--border); border-radius:8px; }
+.stage .bill { transform-origin: top left; }
+.fallback { margin-top:10px; background:#fff; border:1px solid var(--border); border-radius:10px; padding:10px; font-size:14px; }
+.fallback img { width:100%; height:auto; margin-top:8px; }
+.payline { display:flex; justify-content:center; margin-bottom:8px; }
+.payline .btn { min-height:44px; font-size:15px; }
+.saved-note { text-align:center; font-size:13px; color:#166534; font-weight:600; margin:-2px 0 8px; }
+.btn.paidbtn { background:#166534; color:#fff; }
+.btn.unpaidbtn { background:#fff7ed; color:#9a3412; border:1.5px solid #fdba74; }
+
+/* ===== BILTY A5 landscape ===== */
+.bill { width:210mm; height:148mm; background:#fff; color:var(--navy); position:relative; overflow:hidden; font-family:"Noto Sans Devanagari","Noto Sans",sans-serif; padding:3.2mm 4.2mm 2.4mm; display:flex; flex-direction:column; }
+.bill .jur { text-align:center; font-size:2.5mm; font-weight:600; color:#1a1a1a; letter-spacing:.02mm; height:3.6mm; line-height:3.6mm; }
+.bill .head { position:relative; height:16.5mm; }
+.bill .truck { position:absolute; left:0; top:0.4mm; width:28mm; height:14mm; }
+.bill .truck svg { width:100%; height:100%; display:block; }
+.bill .banner { position:absolute; left:30mm; right:38mm; top:1.2mm; height:11.2mm; background:linear-gradient(#e7eef5,#d3e0eb); border:0.35mm solid var(--navy); display:flex; align-items:center; justify-content:center; }
+.bill .banner span { font-size:7.4mm; font-weight:800; color:var(--navy); letter-spacing:.15mm; line-height:1; white-space:nowrap; }
+.bill .phones { position:absolute; right:0; top:0; width:36mm; display:flex; gap:1mm; align-items:flex-start; }
+.bill .phones .pico { width:3.4mm; height:5.2mm; margin-top:0.4mm; flex:0 0 auto; }
+.bill .phones .nums { font-size:2.55mm; font-weight:700; color:var(--navy); line-height:1.18; letter-spacing:.02mm; }
+.bill .avail { text-align:center; font-size:3.15mm; font-weight:800; color:var(--navy); border-bottom:0.35mm solid var(--navy); padding:0.2mm 0 0.5mm; margin:0 8mm 0 30mm; }
+.bill .meta { display:grid; grid-template-columns:32mm 1fr 42mm; align-items:end; height:7.2mm; margin-top:0.6mm; }
+.bill .bno { font-size:3.3mm; font-weight:800; color:var(--navy); white-space:nowrap; }
+.bill .bno b { font-size:4.6mm; margin-left:1.5mm; letter-spacing:.3mm; }
+.bill .addr { text-align:center; font-size:3.05mm; font-weight:700; color:var(--navy); white-space:nowrap; }
+.bill .dt { text-align:right; font-size:3.1mm; font-weight:700; color:var(--navy); white-space:nowrap; }
+.bill .dt .line { display:inline-block; min-width:24mm; border-bottom:0.28mm solid var(--navy); text-align:center; font-weight:800; padding:0 1mm; }
+.bill .party { display:grid; grid-template-columns:68% 32%; gap:1.6mm; height:28.5mm; margin-top:1.2mm; }
+.bill .pbox, .bill .rbox { border:0.38mm solid var(--navy); position:relative; }
+.bill .prow { height:50%; position:relative; }
+.bill .prow + .prow { border-top:0.28mm solid var(--navy); }
+.bill .plab { position:absolute; left:1.6mm; top:1.1mm; font-size:3.05mm; font-weight:800; color:var(--navy); }
+.bill .pline { position:absolute; left:1.6mm; right:2mm; border-bottom:0.25mm solid var(--navy); }
+.bill .pline.a { top:6.6mm; }
+.bill .pline.b { top:12.2mm; }
+.bill .pval { position:absolute; left:32mm; right:2.2mm; font-size:3.5mm; font-weight:700; color:#16325c; white-space:nowrap; overflow:hidden; }
+.bill .pval.a { top:2.4mm; height:4.2mm; }
+.bill .pval.b { top:7.6mm; height:4.4mm; }
+.bill .rrow { height:33.333%; position:relative; display:flex; align-items:center; padding:0 1.6mm; }
+.bill .rrow + .rrow { border-top:0.28mm solid var(--navy); }
+.bill .rrow .k { font-size:3.05mm; font-weight:800; white-space:nowrap; }
+.bill .rrow .v { flex:1; margin-left:1.5mm; border-bottom:0.25mm solid var(--navy); font-size:3.4mm; font-weight:700; color:#16325c; min-height:4.2mm; padding:0 1mm; white-space:nowrap; overflow:hidden; }
+.bill .tbl { flex:1 1 auto; min-height:0; margin-top:1.3mm; border:0.4mm solid var(--navy); display:flex; flex-direction:column; }
+.bill .thead { display:grid; grid-template-columns:8.2% 31.5% 10.2% 10.4% 11.2% 15.3% 13.2%; height:7.4mm; background:var(--shade); border-bottom:0.35mm solid var(--navy); }
+.bill .thead div { display:flex; align-items:center; justify-content:center; text-align:center; font-size:3.15mm; font-weight:800; border-right:0.32mm solid var(--navy); padding:0 .4mm; line-height:1.1; }
+.bill .thead div:last-child { border-right:none; }
+.bill .tbody { flex:1 1 auto; position:relative; display:grid; grid-template-columns:8.2% 31.5% 10.2% 10.4% 11.2% 15.3% 13.2%; min-height:0; }
+.bill .tbody .col { border-right:0.32mm solid var(--navy); position:relative; min-width:0; }
+.bill .tbody .col:last-child { border-right:none; }
+.bill .g { height:6.3mm; display:flex; align-items:center; justify-content:center; font-size:3.3mm; font-weight:700; color:#16325c; white-space:nowrap; overflow:hidden; padding:0 .6mm; }
+.bill .cdesc .g { justify-content:flex-start; padding-left:1.6mm; }
+.bill .tax { position:absolute; left:2.2mm; bottom:2.2mm; z-index:2; color:#1d2a3a; }
+.bill .tax .t1 { font-size:3.3mm; font-weight:800; font-family:"Noto Sans",sans-serif; margin-bottom:1.1mm; }
+.bill .tax .tr { display:flex; align-items:center; gap:1.6mm; height:5.2mm; font-size:3.15mm; font-weight:700; font-family:"Noto Sans",sans-serif; }
+.bill .box { width:4.6mm; height:4.4mm; border:0.35mm solid #1d2a3a; display:inline-flex; align-items:center; justify-content:center; font-size:3.6mm; font-weight:800; line-height:1; }
+.bill .pan { margin-left:3mm; font-size:3mm; font-weight:800; font-family:"Noto Sans",sans-serif; white-space:nowrap; }
+.bill .charges { position:absolute; right:13.2%; bottom:0; width:26.5%; height:32.5mm; display:flex; flex-direction:column; background:#fff; z-index:2; border-top:0.32mm solid var(--navy); }
+.bill .charges .cr { flex:1; display:grid; grid-template-columns:42.3% 57.7%; border-bottom:0.28mm solid var(--navy); }
+.bill .charges .cr:last-child { border-bottom:none; }
+.bill .charges .cl { display:flex; align-items:center; justify-content:center; font-size:2.9mm; font-weight:800; border-right:0.32mm solid var(--navy); white-space:nowrap; }
+.bill .charges .cv { display:flex; align-items:center; justify-content:center; font-size:3.3mm; font-weight:800; color:#16325c; }
+.bill .charges .cr.tot .cl, .bill .charges .cr.tot .cv { font-weight:900; }
+.bill .footer { display:flex; justify-content:space-between; align-items:flex-start; gap:2mm; margin-top:1.1mm; min-height:5.2mm; }
+.bill .note { font-size:2.15mm; font-weight:700; color:var(--navy); line-height:1.25; flex:1; }
+.bill .vaste { font-size:2.45mm; font-weight:800; color:var(--navy); white-space:nowrap; }
+
+#recordsView { display:none; }
+body.show-records #formView, body.show-records #bottombar, body.show-records #billView { display:none !important; }
+body.show-records #recordsView { display:block; }
+.recwrap { max-width:680px; margin:0 auto; padding:12px 12px 40px; }
+.rec-head { display:flex; align-items:center; gap:8px; margin-bottom:10px; }
+.rec-head h2 { margin:0; flex:1; font-size:19px; color:var(--navy); }
+.rec-head .btn { min-height:44px; padding:8px 12px; font-size:15px; }
+.unpaid-box { background:#fff7ed; border:1.5px solid #fdba74; border-radius:14px; padding:12px 14px; margin-bottom:10px; display:flex; justify-content:space-between; align-items:center; gap:8px; }
+.unpaid-box .k { font-size:14px; font-weight:700; color:#9a3412; }
+.unpaid-box .v { font-size:22px; font-weight:800; color:#9a3412; white-space:nowrap; }
+.unpaid-box small { display:block; font-weight:600; color:#9a3412; font-size:12px; }
+.filters { display:grid; grid-template-columns:repeat(3,1fr); gap:6px; margin-bottom:10px; }
+.filters button { font:inherit; font-size:15px; font-weight:700; min-height:46px; border-radius:10px; border:1.5px solid #c9d5e2; background:#fff; color:var(--text); }
+.filters button.on { background:var(--navy); border-color:var(--navy); color:#fff; }
+.cust { background:#fff; border:1px solid var(--border); border-radius:14px; margin-bottom:10px; overflow:hidden; }
+.cust .ch { display:flex; justify-content:space-between; align-items:center; gap:8px; padding:10px 12px; background:#f4f7fb; border-bottom:1px solid var(--border); }
+.cust .ch .cn { font-weight:800; font-size:16px; }
+.cust .ch .cd { font-size:13px; color:var(--muted); font-weight:600; }
+.cust .ch .cu { text-align:right; font-size:12px; color:var(--muted); white-space:nowrap; }
+.cust .ch .cu b { display:block; font-size:16px; color:#9a3412; }
+.cust .ch .cu.paid b { color:#166534; }
+.rec { padding:10px 12px; border-bottom:1px solid #e7eef4; }
+.rec:last-child { border-bottom:none; }
+.rec .r1 { display:flex; justify-content:space-between; gap:8px; align-items:baseline; }
+.rec .r1 .dt { font-weight:700; font-size:15px; }
+.rec .r1 .amt { font-weight:800; font-size:17px; white-space:nowrap; }
+.rec .r2 { font-size:13px; color:#4b5563; margin-top:2px; word-break:break-word; }
+.badge { display:inline-block; font-size:12px; font-weight:800; padding:2px 8px; border-radius:999px; margin-left:6px; vertical-align:1px; }
+.badge.u { background:#ffedd5; color:#9a3412; }
+.badge.p { background:#dcfce7; color:#166534; }
+.rec .rb { display:grid; grid-template-columns:1.3fr 1fr .8fr; gap:6px; margin-top:8px; }
+.rec .rb .btn { min-height:44px; font-size:14px; padding:6px; border-radius:10px; }
+.rec-tools { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:14px; }
+.rec-tools .btn { min-height:48px; font-size:15px; }
+.storage-note { text-align:center; font-size:12px; color:var(--muted); margin-top:10px; }
+.empty { text-align:center; color:var(--muted); padding:30px 10px; background:#fff; border-radius:14px; border:1px dashed var(--border); }
+#exportHost { position:fixed; left:-10000px; top:0; width:210mm; height:148mm; overflow:hidden; pointer-events:none; }
+@page { size:210mm 148mm; margin:0; }
+@media print {
+  html, body { background:#fff !important; margin:0 !important; padding:0 !important; }
+  body > *:not(#printHost) { display:none !important; }
+  #printHost { display:block !important; position:static !important; }
+  #printHost .bill { transform:none !important; }
+}
+</style>
+</head>
+<body>
+<header class="appbar">
+  <div class="logo">SK</div>
+  <div><h1>साँईकृपा ट्रांसपोर्ट</h1><div class="sub">Bilty / LR · बिल्टी बनाएं</div></div>
+  <button type="button" class="recbtn" id="recordsBtn">📒 Records</button>
+</header>
+
+<main class="wrap" id="formView">
+  <section class="card">
+    <h2>Bilty · बिल्टी</h2>
+    <div class="grid2">
+      <div class="field"><label for="biltyNo">Bilty No. · बिल्टी नं.</label><input id="biltyNo" inputmode="numeric" autocomplete="off"></div>
+      <div class="field"><label for="biltyDate">Date · दिनांक</label><input id="biltyDate" type="date"></div>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>माल भेजने वाले श्री · Consignor</h2>
+    <div class="field"><label for="consignor">Name · नाम</label><input id="consignor" autocomplete="off" placeholder="Consignor name"></div>
+    <div class="field"><label for="consignor2">Details · पता / दूसरी लाइन (optional)</label><input id="consignor2" autocomplete="off"></div>
+    <div class="field"><label for="consignorPhone">Phone · मोबाइल (optional)</label><input id="consignorPhone" inputmode="tel" autocomplete="off"></div>
+  </section>
+
+  <section class="card">
+    <h2>माल पाने वाले श्री · Consignee</h2>
+    <div class="field"><label for="consignee">Name · नाम</label><input id="consignee" autocomplete="off" placeholder="Consignee name"></div>
+    <div class="field"><label for="consignee2">Details · पता / दूसरी लाइन (optional)</label><input id="consignee2" autocomplete="off"></div>
+    <div class="field"><label for="consigneePhone">Phone · मोबाइल (optional)</label><input id="consigneePhone" inputmode="tel" autocomplete="off"></div>
+  </section>
+
+  <section class="card">
+    <h2>Truck &amp; Route · ट्रक और रास्ता</h2>
+    <div class="field"><label for="truckNo">ट्रक नं.</label><input id="truckNo" autocomplete="off" placeholder="MP09 ..."></div>
+    <div class="grid2">
+      <div class="field"><label for="fromPlace">कहाँ से</label><input id="fromPlace" autocomplete="off" placeholder="इन्दौर" value="इन्दौर"></div>
+      <div class="field"><label for="toPlace">कहाँ तक</label><input id="toPlace" autocomplete="off"></div>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>Goods · माल <button type="button" class="btn secondary" id="addItem" style="min-height:40px;font-size:14px;padding:6px 10px">＋ Add item</button></h2>
+    <div id="items"></div>
+    <div class="err" id="itemsErr">Add at least one goods description.</div>
+    <p class="hint">कुल भाड़ा: type a fixed freight if you have one. If you leave it blank, it is filled from सही वजन × रेट. Use the buttons if the rate is per quintal.</p>
+  </section>
+
+  <section class="card">
+    <h2>Charges · भाड़ा</h2>
+    <div class="grid2">
+      <div class="field"><label for="chPi">पि. भाड़ा</label><input id="chPi" inputmode="decimal"></div>
+      <div class="field"><label for="chHamali">हमाली</label><input id="chHamali" inputmode="decimal"></div>
+      <div class="field"><label for="chTol">तौल कांटा</label><input id="chTol" inputmode="decimal"></div>
+      <div class="field"><label for="chBilty">बिल्टी चार्ज</label><input id="chBilty" inputmode="decimal"></div>
+      <div class="field"><label for="chAdv">एडवांस</label><input id="chAdv" inputmode="decimal"></div>
+      <div class="field"><label>टोटल</label><input id="chTotal" readonly></div>
+    </div>
+    <div class="formula" id="formulaBox"></div>
+  </section>
+
+  <section class="card">
+    <h2>Service Tax Paid By</h2>
+    <div class="taxopts">
+      <label><input type="radio" name="tax" value="none" checked> None</label>
+      <label><input type="radio" name="tax" value="consignor"> Consignor</label>
+      <label><input type="radio" name="tax" value="consignee"> Consignee</label>
+    </div>
+  </section>
+</main>
+
+<div class="bottombar" id="bottombar"><div class="inner"><button type="button" class="btn primary block" id="generateBtn">Generate Bilty · बिल्टी बनाएं</button></div></div>
+
+<main class="billwrap" id="billView">
+  <div class="dlrow">
+    <button type="button" class="btn primary" id="dlPng">⬇ Download Image (PNG)</button>
+    <button type="button" class="btn primary" id="dlPdf">⬇ Download PDF</button>
+  </div>
+  <div class="dlrow">
+    <button type="button" class="btn secondary" id="shareBtn">Share</button>
+    <button type="button" class="btn secondary" id="printBtn">🖨 Print</button>
+  </div>
+  <div class="status" id="status"></div>
+  <div class="payline"><button type="button" class="btn" id="payToggle"></button></div>
+  <div class="saved-note" id="savedNote"></div>
+  <div class="stage" id="stage"><div id="billHolder"></div></div>
+  <div class="actions3">
+    <button type="button" class="btn secondary" id="editBtn">✎ Edit</button>
+    <button type="button" class="btn primary" id="newBtn">＋ New Bilty</button>
+    <button type="button" class="btn secondary" id="billRecordsBtn">📒 Records</button>
+  </div>
+  <div class="fallback" id="fallback" style="display:none"></div>
+</main>
+
+<main class="recwrap" id="recordsView">
+  <div class="rec-head">
+    <button type="button" class="btn secondary" id="recBack">‹ Back</button>
+    <h2>Records · हिसाब</h2>
+  </div>
+  <div class="unpaid-box"><div class="k">Unpaid · बाकी लेना है<small id="unpaidCount"></small></div><div class="v" id="unpaidTotal">₹0</div></div>
+  <div class="filters" id="recFilters">
+    <button type="button" data-f="unpaid" class="on">बाकी Unpaid</button>
+    <button type="button" data-f="paid">जमा Paid</button>
+    <button type="button" data-f="all">All</button>
+  </div>
+  <div id="recList"></div>
+  <div class="rec-tools">
+    <button type="button" class="btn secondary" id="exportCsv">⬇ Backup (CSV)</button>
+    <button type="button" class="btn secondary" id="exportJson">⬇ Backup (JSON)</button>
+    <button type="button" class="btn danger" id="delPaid" style="grid-column:1/-1">🗑 Delete paid (जमा) records</button>
+  </div>
+  <div class="storage-note" id="storageNote"></div>
+</main>
+
+<div id="exportHost" aria-hidden="true"></div>
+<div id="printHost" aria-hidden="true" style="display:none"></div>
+
+<script src="vendor/html2canvas.min.js"></script>
+<script src="vendor/jspdf.umd.min.js"></script>
+<script>
+(function () {
+var $ = function (id) { return document.getElementById(id); };
+var LS_NEXT = 'sk_next_bilty_no', LS_DRAFT = 'sk_draft', LS_RECORDS = 'sk_records';
+var currentBill = null, currentRecordId = null, viewingFromRecords = false, generatedInvNo = null, recFilter = 'unpaid';
+
+function num(v) {
+  var s = String(v == null ? '' : v).replace(/,/g, '').replace(/[०-९]/g, function (d) { return String(d.charCodeAt(0) - 0x0966); }).trim();
+  if (!s) return 0;
+  var n = parseFloat(s);
+  return isFinite(n) ? n : 0;
+}
+function r2(n) { return Math.round((n + Number.EPSILON) * 100) / 100; }
+function fmtNum(n) { n = r2(n); return (Math.round(n) === n) ? String(n) : n.toFixed(2).replace(/0$/, ''); }
+function fmtINR(n) { return '₹' + r2(n).toLocaleString('en-IN', { maximumFractionDigits: 2 }); }
+function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]; }); }
+function todayISO() { var d = new Date(); return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0'); }
+function fmtDate(iso) { if (!iso) return ''; var p = String(iso).split('-'); if (p.length !== 3) return iso; return p[2] + '/' + p[1] + '/' + p[0].slice(2); }
+function lsGet(k, d) { try { var v = localStorage.getItem(k); return v === null ? d : v; } catch (e) { return d; } }
+function lsSet(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+function nextInvNo() { var n = parseInt(lsGet(LS_NEXT, '1'), 10); return isFinite(n) && n > 0 ? n : 1; }
+
+function itemCard(data) {
+  data = data || {};
+  var d = document.createElement('div');
+  d.className = 'item';
+  d.innerHTML = '<div class="ih"><div class="n">Item</div><button type="button" class="rm" aria-label="Remove">×</button></div>' +
+    '<div class="grid2"><div class="field"><label>दाग · Packages</label><input class="dag" inputmode="decimal"></div>' +
+    '<div class="field"><label>माल विवरण · Goods</label><input class="desc" autocomplete="off"></div></div>' +
+    '<div class="grid2"><div class="field"><label>नेट वजन</label><input class="net" inputmode="decimal"></div>' +
+    '<div class="field"><label>सही वजन</label><input class="act" inputmode="decimal"></div></div>' +
+    '<div class="grid2"><div class="field"><label>रेट</label><input class="rate" inputmode="decimal"></div>' +
+    '<div class="field"><label>कुल भाड़ा</label><input class="frt" inputmode="decimal" placeholder="type amount"></div></div>' +
+    '<div class="chips"><button type="button" class="chip kg">Use सही वजन × रेट</button><button type="button" class="chip qtl">Use सही वजन × रेट ÷ 100</button></div>' +
+    '<div class="field" style="margin-top:8px"><label>रिमार्क</label><input class="rem" autocomplete="off"></div>' +
+    '<div class="calc hintline"></div>';
+  d.querySelector('.dag').value = data.dag || '';
+  d.querySelector('.desc').value = data.desc || '';
+  d.querySelector('.net').value = data.net || '';
+  d.querySelector('.act').value = data.act || '';
+  d.querySelector('.rate').value = data.rate || '';
+  d.querySelector('.frt').value = data.frt || '';
+  d.querySelector('.rem').value = data.rem || '';
+  d.querySelector('.rm').addEventListener('click', function () { d.remove(); renumber(); recalc(); saveDraft(); });
+  d.querySelector('.kg').addEventListener('click', function () {
+    var w = num(d.querySelector('.act').value), rt = num(d.querySelector('.rate').value);
+    d.querySelector('.frt').value = (w && rt) ? fmtNum(r2(w * rt)) : '';
+    recalc(); saveDraft();
+  });
+  d.querySelector('.qtl').addEventListener('click', function () {
+    var w = num(d.querySelector('.act').value), rt = num(d.querySelector('.rate').value);
+    d.querySelector('.frt').value = (w && rt) ? fmtNum(r2(w * rt / 100)) : '';
+    recalc(); saveDraft();
+  });
+  return d;
+}
+function renumber() {
+  var cards = document.querySelectorAll('#items .item');
+  cards.forEach(function (c, i) { c.querySelector('.n').textContent = 'Item ' + (i + 1); c.querySelector('.rm').style.display = cards.length > 1 ? '' : 'none'; });
+}
+function addItem(data, focus) {
+  var c = itemCard(data);
+  $('items').appendChild(c);
+  renumber();
+  if (focus) c.querySelector('.desc').focus();
+  return c;
+}
+function rowFreight(it) {
+  if (String(it.frt || '').trim() !== '') return r2(num(it.frt));
+  var w = num(it.act), rt = num(it.rate);
+  if (w && rt) return r2(w * rt);
+  return 0;
+}
+function readItems() {
+  return Array.prototype.map.call(document.querySelectorAll('#items .item'), function (c) {
+    return {
+      dag: c.querySelector('.dag').value.trim(),
+      desc: c.querySelector('.desc').value.trim(),
+      net: c.querySelector('.net').value.trim(),
+      act: c.querySelector('.act').value.trim(),
+      rate: c.querySelector('.rate').value.trim(),
+      frt: c.querySelector('.frt').value.trim(),
+      rem: c.querySelector('.rem').value.trim()
+    };
+  });
+}
+function taxValue() {
+  var el = document.querySelector('input[name="tax"]:checked');
+  return el ? el.value : 'none';
+}
+function setTax(v) {
+  var el = document.querySelector('input[name="tax"][value="' + (v || 'none') + '"]');
+  if (el) el.checked = true;
+}
+function computeFrom(f) {
+  var items = (f.items || []).map(function (it) {
+    var fr = rowFreight(it);
+    return Object.assign({}, it, { freight: fr, freightShown: String(it.frt || '').trim() !== '' ? String(it.frt).trim() : (fr ? fmtNum(fr) : '') });
+  }).filter(function (it) { return it.dag || it.desc || it.net || it.act || it.rate || it.frt || it.rem; });
+  var freightSum = 0;
+  items.forEach(function (it) { freightSum += it.freight; });
+  freightSum = r2(freightSum);
+  var pi = r2(num(f.chPi)), hamali = r2(num(f.chHamali)), tol = r2(num(f.chTol)), bilty = r2(num(f.chBilty)), adv = r2(num(f.chAdv));
+  var total = r2(freightSum + pi + hamali + tol + bilty - adv);
+  return { items: items, freightSum: freightSum, pi: pi, hamali: hamali, tol: tol, bilty: bilty, adv: adv, total: total };
+}
+function collectForm() {
+  return {
+    biltyNo: $('biltyNo').value, date: $('biltyDate').value,
+    consignor: $('consignor').value, consignor2: $('consignor2').value, consignorPhone: $('consignorPhone').value,
+    consignee: $('consignee').value, consignee2: $('consignee2').value, consigneePhone: $('consigneePhone').value,
+    truckNo: $('truckNo').value, fromPlace: $('fromPlace').value, toPlace: $('toPlace').value,
+    chPi: $('chPi').value, chHamali: $('chHamali').value, chTol: $('chTol').value, chBilty: $('chBilty').value, chAdv: $('chAdv').value,
+    tax: taxValue(), items: readItems()
+  };
+}
+function saveDraft() { lsSet(LS_DRAFT, JSON.stringify(collectForm())); }
+function applyForm(f) {
+  f = f || {};
+  $('biltyNo').value = f.biltyNo != null && f.biltyNo !== '' ? f.biltyNo : String(nextInvNo());
+  $('biltyDate').value = f.date || todayISO();
+  $('consignor').value = f.consignor || '';
+  $('consignor2').value = f.consignor2 || '';
+  $('consignorPhone').value = f.consignorPhone || '';
+  $('consignee').value = f.consignee || '';
+  $('consignee2').value = f.consignee2 || '';
+  $('consigneePhone').value = f.consigneePhone || '';
+  $('truckNo').value = f.truckNo || '';
+  $('fromPlace').value = f.fromPlace != null && f.fromPlace !== '' ? f.fromPlace : 'इन्दौर';
+  $('toPlace').value = f.toPlace || '';
+  $('chPi').value = f.chPi || '';
+  $('chHamali').value = f.chHamali || '';
+  $('chTol').value = f.chTol || '';
+  $('chBilty').value = f.chBilty || '';
+  $('chAdv').value = f.chAdv || '';
+  setTax(f.tax || 'none');
+  $('items').innerHTML = '';
+  var its = f.items && f.items.length ? f.items : [{}];
+  its.forEach(function (it) { addItem(it); });
+  recalc();
+}
+function recalc() {
+  var f = collectForm();
+  var t = computeFrom(f);
+  var cards = document.querySelectorAll('#items .item');
+  var idx = 0;
+  Array.prototype.forEach.call(cards, function (c) {
+    var it = {
+      frt: c.querySelector('.frt').value.trim(),
+      act: c.querySelector('.act').value.trim(),
+      rate: c.querySelector('.rate').value.trim()
+    };
+    var fr = rowFreight(it);
+    var line = c.querySelector('.hintline');
+    if (it.frt !== '') line.textContent = 'कुल भाड़ा used: ' + fmtINR(fr) + ' (typed)';
+    else if (fr) line.textContent = 'कुल भाड़ा blank → using सही वजन × रेट = ' + fmtINR(fr);
+    else line.textContent = 'कुल भाड़ा: type a fixed amount, or fill सही वजन and रेट';
+    idx++;
+  });
+  $('chTotal').value = fmtNum(t.total);
+  $('formulaBox').innerHTML = '<b>टोटल</b> = कुल भाड़ा ' + fmtNum(t.freightSum) +
+    ' + पि. भाड़ा ' + fmtNum(t.pi) +
+    ' + हमाली ' + fmtNum(t.hamali) +
+    ' + तौल कांटा ' + fmtNum(t.tol) +
+    ' + बिल्टी चार्ज ' + fmtNum(t.bilty) +
+    ' − एडवांस ' + fmtNum(t.adv) +
+    ' = <b>' + fmtINR(t.total) + '</b>';
+}
+
+function truckSVG() {
+  return '<svg viewBox="0 0 120 64" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">' +
+    '<g fill="#1f3a5f">' +
+    '<path d="M6 40 V22 h52 v-6 h22 l16 16 v14 H86 a10 10 0 0 1-20 0 H40 a10 10 0 0 1-20 0 H6 z"/>' +
+    '<path d="M62 18 h14 l12 12 H62 z" fill="#d5e0ea"/>' +
+    '<circle cx="30" cy="48" r="7" fill="#1f3a5f"/><circle cx="30" cy="48" r="3" fill="#e7eef5"/>' +
+    '<circle cx="76" cy="48" r="7" fill="#1f3a5f"/><circle cx="76" cy="48" r="3" fill="#e7eef5"/>' +
+    '<rect x="10" y="26" width="40" height="3" fill="#d5e0ea"/>' +
+    '</g></svg>';
+}
+function phoneSVG() {
+  return '<svg class="pico" viewBox="0 0 24 36" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><rect x="4" y="1" width="16" height="34" rx="3" fill="none" stroke="#1f3a5f" stroke-width="2"/><rect x="9" y="30" width="6" height="2" rx="1" fill="#1f3a5f"/></svg>';
+}
+function line2(details, phone) {
+  var bits = [];
+  if (String(details || '').trim()) bits.push(String(details).trim());
+  if (String(phone || '').trim()) bits.push('मो. ' + String(phone).trim());
+  return bits.join('  ');
+}
+function chargeCell(v, raw) {
+  if (raw != null && String(raw).trim() !== '') return esc(String(raw).trim());
+  return v ? fmtNum(v) : '';
+}
+function billHTML(d) {
+  var items = d.items || [];
+  function col(cls, fn) { return '<div class="col ' + cls + '">' + items.map(fn).join('') + '</div>'; }
+  var tax = d.tax || 'none';
+  return '<div class="bill">' +
+    '<div class="jur">Subject to INDORE Jurisdiction</div>' +
+    '<div class="head"><div class="truck">' + truckSVG() + '</div>' +
+    '<div class="banner"><span>साँईकृपा ट्रांसपोर्ट सर्विस</span></div>' +
+    '<div class="phones">' + phoneSVG() + '<div class="nums">98260-35987<br>98263-35960<br>75661-30730<br>90390-81010</div></div></div>' +
+    '<div class="avail">हर समय उपलब्ध : आयशर, माजदा, मेटाडोर, ट्रक 407, टाटा ए.सी.</div>' +
+    '<div class="meta"><div class="bno">बिल्टी नं. <b>' + esc(d.biltyNo || '') + '</b></div>' +
+    '<div class="addr">30, टी.एस. नवलखा लोहा मंडी, पेट्रोल पंप के पास, इन्दौर (म.प्र.)</div>' +
+    '<div class="dt">दिनांक <span class="line">' + esc(fmtDate(d.date)) + '</span></div></div>' +
+    '<div class="party"><div class="pbox">' +
+      '<div class="prow"><div class="plab">माल भेजने वाले श्री</div><div class="pline a"></div><div class="pline b"></div>' +
+      '<div class="pval a" data-fit>' + esc(d.consignor || '') + '</div><div class="pval b" data-fit>' + esc(line2(d.consignor2, d.consignorPhone)) + '</div></div>' +
+      '<div class="prow"><div class="plab">माल पाने वाले श्री</div><div class="pline a"></div><div class="pline b"></div>' +
+      '<div class="pval a" data-fit>' + esc(d.consignee || '') + '</div><div class="pval b" data-fit>' + esc(line2(d.consignee2, d.consigneePhone)) + '</div></div>' +
+    '</div><div class="rbox">' +
+      '<div class="rrow"><span class="k">ट्रक नं.</span><span class="v" data-fit>' + esc(d.truckNo || '') + '</span></div>' +
+      '<div class="rrow"><span class="k">कहाँ से</span><span class="v" data-fit>' + esc(d.fromPlace || '') + '</span></div>' +
+      '<div class="rrow"><span class="k">कहाँ तक</span><span class="v" data-fit>' + esc(d.toPlace || '') + '</span></div>' +
+    '</div></div>' +
+    '<div class="tbl"><div class="thead"><div>दाग</div><div>माल विवरण</div><div>नेट वजन</div><div>सही वजन</div><div>रेट</div><div>कुल भाड़ा</div><div>रिमार्क</div></div>' +
+    '<div class="tbody">' +
+      col('cdag', function (it) { return '<div class="g" data-fit>' + esc(it.dag) + '</div>'; }) +
+      col('cdesc', function (it) { return '<div class="g" data-fit>' + esc(it.desc) + '</div>'; }) +
+      col('', function (it) { return '<div class="g" data-fit>' + esc(it.net) + '</div>'; }) +
+      col('', function (it) { return '<div class="g" data-fit>' + esc(it.act) + '</div>'; }) +
+      col('', function (it) { return '<div class="g" data-fit>' + esc(it.rate) + '</div>'; }) +
+      col('', function (it) { return '<div class="g" data-fit>' + esc(it.freightShown) + '</div>'; }) +
+      col('', function (it) { return '<div class="g" data-fit>' + esc(it.rem) + '</div>'; }) +
+      '<div class="tax"><div class="t1">Service Tax Paid By</div>' +
+        '<div class="tr"><span>Consignor</span><span class="box">' + (tax === 'consignor' ? '✓' : '') + '</span></div>' +
+        '<div class="tr"><span>Consignee</span><span class="box">' + (tax === 'consignee' ? '✓' : '') + '</span><span class="pan">PAN No. : AAQPI0530H</span></div>' +
+      '</div>' +
+      '<div class="charges">' +
+        '<div class="cr"><div class="cl">पि. भाड़ा</div><div class="cv">' + chargeCell(d.pi, d.chPi) + '</div></div>' +
+        '<div class="cr"><div class="cl">हमाली</div><div class="cv">' + chargeCell(d.hamali, d.chHamali) + '</div></div>' +
+        '<div class="cr"><div class="cl">तौल कांटा</div><div class="cv">' + chargeCell(d.tol, d.chTol) + '</div></div>' +
+        '<div class="cr"><div class="cl">बिल्टी चार्ज</div><div class="cv">' + chargeCell(d.bilty, d.chBilty) + '</div></div>' +
+        '<div class="cr"><div class="cl">एडवांस</div><div class="cv">' + chargeCell(d.adv, d.chAdv) + '</div></div>' +
+        '<div class="cr tot"><div class="cl">टोटल</div><div class="cv">' + fmtNum(d.total) + '</div></div>' +
+      '</div>' +
+    '</div></div>' +
+    '<div class="footer"><div class="note">नोट : माल हमने नीचे लिखी शर्तों के अनुसार बुक किया । माल नहीं मिलने की स्थिति में 7 दिन के भीतर सूचित करें अन्यथा हमारी जवाबदारी नहीं रहेगी ।</div>' +
+    '<div class="vaste">वास्ते : साँईकृपा ट्रांसपोर्ट सर्विस</div></div>' +
+    '</div>';
+}
+function fitText(bill) {
+  bill.querySelectorAll('[data-fit]').forEach(function (c) {
+    c.style.fontSize = '';
+    var guard = 0;
+    while (c.scrollWidth > c.clientWidth + 1 && guard < 16) {
+      var fs = parseFloat(getComputedStyle(c).fontSize);
+      c.style.fontSize = (fs * 0.92) + 'px';
+      guard++;
+    }
+  });
+  var rows = bill.querySelectorAll('.cdesc .g');
+  var n = rows.length;
+  if (n > 5) {
+    var per = Math.max(28 / n, 3.6);
+    bill.querySelectorAll('.tbody .g').forEach(function (r) { r.style.height = per + 'mm'; });
+  }
+}
+function fitStage() {
+  var stage = $('stage'), bill = stage.querySelector('.bill');
+  if (!bill) return;
+  var scale = stage.clientWidth / bill.offsetWidth;
+  bill.style.transform = 'scale(' + scale + ')';
+  stage.style.height = (bill.offsetHeight * scale) + 'px';
+}
+function setStatus(msg, cls) { var s = $('status'); s.textContent = msg; s.className = 'status' + (cls ? ' ' + cls : ''); }
+
+function buildBill(f) {
+  var t = computeFrom(f);
+  return Object.assign({}, t, {
+    biltyNo: String(f.biltyNo || '').trim(), date: f.date,
+    consignor: String(f.consignor || '').trim(), consignor2: String(f.consignor2 || '').trim(), consignorPhone: String(f.consignorPhone || '').trim(),
+    consignee: String(f.consignee || '').trim(), consignee2: String(f.consignee2 || '').trim(), consigneePhone: String(f.consigneePhone || '').trim(),
+    truckNo: String(f.truckNo || '').trim(), fromPlace: String(f.fromPlace || '').trim(), toPlace: String(f.toPlace || '').trim(),
+    chPi: String(f.chPi || '').trim(), chHamali: String(f.chHamali || '').trim(), chTol: String(f.chTol || '').trim(), chBilty: String(f.chBilty || '').trim(), chAdv: String(f.chAdv || '').trim(),
+    tax: f.tax || 'none', form: f
+  });
+}
+
+function generate() {
+  var consignor = $('consignor').value.trim();
+  var consignee = $('consignee').value.trim();
+  var ok = true;
+  $('consignor').classList.toggle('bad', !consignor && !consignee);
+  if (!consignor && !consignee) ok = false;
+  var items = readItems().filter(function (it) { return it.desc || it.dag; });
+  $('itemsErr').style.display = items.length ? 'none' : 'block';
+  if (!items.length) ok = false;
+  if (!ok) { (!consignor && !consignee ? $('consignor') : $('items')).scrollIntoView({ behavior:'smooth', block:'center' }); return; }
+  var f = collectForm();
+  currentBill = buildBill(f);
+  generatedInvNo = currentBill.biltyNo;
+  currentRecordId = saveRecord(currentBill, f);
+  viewingFromRecords = false;
+  showBillView();
+}
+
+var ex = { png:null, pdf:null, promise:null };
+function loadScript(src) {
+  return new Promise(function (res, rej) { var s = document.createElement('script'); s.src = src; s.onload = res; s.onerror = function () { rej(new Error('load failed ' + src)); }; document.head.appendChild(s); });
+}
+function ensureLibs() {
+  var jobs = [];
+  if (!window.html2canvas) jobs.push(loadScript('https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js'));
+  if (!(window.jspdf && window.jspdf.jsPDF)) jobs.push(loadScript('https://cdn.jsdelivr.net/npm/jspdf@2.5.2/dist/jspdf.umd.min.js').catch(function () {}));
+  return Promise.all(jobs).then(function () { if (!window.html2canvas) throw new Error('Image library failed to load'); });
+}
+function renderCanvas() {
+  var host = $('exportHost');
+  host.innerHTML = billHTML(currentBill);
+  var bill = host.querySelector('.bill');
+  fitText(bill);
+  return window.html2canvas(bill, { scale: 3, backgroundColor: '#ffffff', useCORS: true, logging: false, width: bill.offsetWidth, height: bill.offsetHeight })
+    .then(function (canvas) { host.innerHTML = ''; return canvas; }, function (e) { host.innerHTML = ''; throw e; });
+}
+function canvasToBlob(canvas, type) {
+  return new Promise(function (res, rej) {
+    if (canvas.toBlob) canvas.toBlob(function (b) { b ? res(b) : rej(new Error('PNG encode failed')); }, type);
+    else rej(new Error('toBlob unsupported'));
+  });
+}
+function prepareExports() {
+  ex = { png:null, pdf:null, promise:null };
+  var p = renderCanvas().then(function (canvas) {
+    window.__lastCanvasSize = [canvas.width, canvas.height];
+    var pdfBlob = null;
+    if (window.jspdf && window.jspdf.jsPDF) {
+      var pdf = new window.jspdf.jsPDF({ orientation: 'landscape', unit: 'mm', format: 'a5', compress: true });
+      pdf.addImage(canvas.toDataURL('image/png'), 'PNG', 0, 0, 210, 148, undefined, 'FAST');
+      pdfBlob = pdf.output('blob');
+    }
+    return canvasToBlob(canvas, 'image/png').then(function (png) { ex.png = png; ex.pdf = pdfBlob; });
+  });
+  ex.promise = p;
+  return p;
+}
+function fileBase() {
+  var c = (currentBill && (currentBill.consignor || currentBill.consignee) || 'Party').replace(/[^\p{L}\p{M}\p{N} _.-]/gu, '').trim().replace(/\s+/g, '-');
+  var dt = currentBill && currentBill.date ? fmtDate(currentBill.date).replace(/\//g, '-') : '';
+  var bn = currentBill && currentBill.biltyNo ? '-' + String(currentBill.biltyNo).replace(/[^\w-]/g, '') : '';
+  return 'SaiKripa-Bilty' + bn + '-' + c + (dt ? '-' + dt : '');
+}
+function saveBlob(blob, filename) {
+  var nav = window.navigator;
+  if (nav.msSaveOrOpenBlob) { nav.msSaveOrOpenBlob(blob, filename); return; }
+  var url = URL.createObjectURL(blob);
+  var a = document.createElement('a');
+  a.href = url; a.download = filename; a.rel = 'noopener'; a.style.display = 'none';
+  document.body.appendChild(a);
+  a.click();
+  setTimeout(function () { a.remove(); }, 1000);
+  setTimeout(function () { URL.revokeObjectURL(url); }, 120000);
+}
+function isIOS() { return /iP(hone|ad|od)/.test(navigator.platform) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1); }
+function doDownload(kind) {
+  var ext = kind === 'pdf' ? '.pdf' : '.png';
+  var btn = kind === 'pdf' ? $('dlPdf') : $('dlPng');
+  function go() {
+    var blob = kind === 'pdf' ? ex.pdf : ex.png;
+    if (!blob) { setStatus(kind === 'pdf' ? 'PDF not available. Use Print → Save as PDF.' : 'Image not ready.', 'bad'); return; }
+    saveBlob(blob, fileBase() + ext);
+    markGenerated();
+    setStatus('Downloaded ' + fileBase() + ext + (isIOS() ? ' — on iPhone see Files → Downloads, or use Share.' : ''), 'ok');
+    if (isIOS() && kind === 'png') showIOSFallback(blob);
+  }
+  if (kind === 'pdf' ? ex.pdf : ex.png) { go(); return; }
+  btn.disabled = true; setStatus('Preparing ' + kind.toUpperCase() + '…');
+  Promise.resolve(ex.promise || ensureLibs().then(prepareExports)).then(function () { btn.disabled = false; go(); })
+    .catch(function (e) { btn.disabled = false; setStatus('Failed: ' + ((e && e.message) || e), 'bad'); });
+}
+function showIOSFallback(blob) {
+  var fb = $('fallback');
+  var url = URL.createObjectURL(blob);
+  fb.innerHTML = '<p>If the file did not save, touch and hold the image below → “Save to Photos” / “Save to Files”.</p><img alt="Bilty" src="' + url + '">';
+  fb.style.display = 'block';
+}
+function doShare() {
+  var btn = $('shareBtn');
+  function go() {
+    if (!ex.png) { setStatus('Image not ready.', 'bad'); return; }
+    var file;
+    try { file = new File([ex.png], fileBase() + '.png', { type: 'image/png' }); } catch (e) { file = null; }
+    if (file && navigator.canShare && navigator.canShare({ files: [file] }) && navigator.share) {
+      navigator.share({ files: [file], title: 'Sai Kripa Transport Bilty' }).then(markGenerated).catch(function (e) { if (e && e.name !== 'AbortError') setStatus('Share failed: ' + e.message, 'bad'); });
+    } else setStatus('Sharing not supported on this browser. Use Download Image instead.', 'bad');
+  }
+  if (ex.png) { go(); return; }
+  btn.disabled = true;
+  Promise.resolve(ex.promise || ensureLibs().then(prepareExports)).then(function () { btn.disabled = false; go(); }).catch(function (e) { btn.disabled = false; setStatus('Failed: ' + ((e && e.message) || e), 'bad'); });
+}
+function markGenerated() {
+  if (!currentBill) return;
+  var s = String(generatedInvNo || '').trim();
+  var n = parseInt(s, 10);
+  if (isFinite(n) && String(n) === s && n >= nextInvNo()) lsSet(LS_NEXT, String(n + 1));
+}
+function doPrint() {
+  var host = $('printHost');
+  host.innerHTML = billHTML(currentBill);
+  host.style.display = 'block';
+  fitText(host.querySelector('.bill'));
+  markGenerated();
+  setTimeout(function () { window.print(); }, 80);
+}
+window.addEventListener('afterprint', function () { $('printHost').style.display = 'none'; });
+
+document.addEventListener('input', function (e) { if ($('formView').contains(e.target)) { recalc(); saveDraft(); } });
+document.addEventListener('change', function (e) { if ($('formView').contains(e.target)) { recalc(); saveDraft(); } });
+$('addItem').addEventListener('click', function () { addItem({}, true); saveDraft(); });
+$('generateBtn').addEventListener('click', generate);
+$('dlPng').addEventListener('click', function () { doDownload('png'); });
+$('dlPdf').addEventListener('click', function () { doDownload('pdf'); });
+$('shareBtn').addEventListener('click', doShare);
+$('printBtn').addEventListener('click', doPrint);
+$('editBtn').addEventListener('click', function () {
+  markGenerated();
+  if (currentRecordId) { var rec = findRecord(currentRecordId); if (rec) applyForm(formFromRecord(rec)); }
+  viewingFromRecords = false;
+  document.body.classList.remove('show-bill'); window.scrollTo(0, 0); saveDraft();
+});
+$('newBtn').addEventListener('click', function () {
+  if (!confirm('Start a new bilty? · नई बिल्टी शुरू करें?')) return;
+  markGenerated();
+  currentRecordId = null; viewingFromRecords = false;
+  try { localStorage.removeItem(LS_DRAFT); } catch (e) {}
+  applyForm({ biltyNo: String(nextInvNo()), fromPlace: 'इन्दौर' });
+  currentBill = null;
+  document.body.classList.remove('show-bill'); window.scrollTo(0, 0);
+});
+window.addEventListener('resize', fitStage);
+window.addEventListener('orientationchange', function () { setTimeout(fitStage, 200); });
+
+function loadRecords() {
+  try { var a = JSON.parse(lsGet(LS_RECORDS, '[]')); return Array.isArray(a) ? a : []; } catch (e) { return []; }
+}
+function saveRecords(a) { lsSet(LS_RECORDS, JSON.stringify(a)); }
+function newId() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 7); }
+function saveRecord(bill, form) {
+  var recs = loadRecords();
+  var full = {
+    biltyNo: bill.biltyNo, date: bill.date,
+    consignor: bill.consignor, consignor2: bill.consignor2, consignorPhone: bill.consignorPhone,
+    consignee: bill.consignee, consignee2: bill.consignee2, consigneePhone: bill.consigneePhone,
+    truckNo: bill.truckNo, fromPlace: bill.fromPlace, toPlace: bill.toPlace,
+    chPi: bill.chPi, chHamali: bill.chHamali, chTol: bill.chTol, chBilty: bill.chBilty, chAdv: bill.chAdv,
+    tax: bill.tax,
+    items: (form.items || []).map(function (it) { return { dag: it.dag, desc: it.desc, net: it.net, act: it.act, rate: it.rate, frt: it.frt, rem: it.rem }; }),
+    freightSum: bill.freightSum, total: bill.total
+  };
+  var idx = currentRecordId ? recs.findIndex(function (r) { return r.id === currentRecordId; }) : -1;
+  if (idx >= 0) {
+    recs[idx] = Object.assign({}, recs[idx], full, { ts: recs[idx].ts || Date.now(), updated: Date.now() });
+    saveRecords(recs);
+    return recs[idx].id;
+  }
+  var rec = Object.assign({ id: newId(), s: 'u', ts: Date.now() }, full);
+  recs.push(rec);
+  saveRecords(recs);
+  return rec.id;
+}
+function formFromRecord(r) {
+  return {
+    biltyNo: r.biltyNo || '', date: r.date || '',
+    consignor: r.consignor || '', consignor2: r.consignor2 || '', consignorPhone: r.consignorPhone || '',
+    consignee: r.consignee || '', consignee2: r.consignee2 || '', consigneePhone: r.consigneePhone || '',
+    truckNo: r.truckNo || '', fromPlace: r.fromPlace || '', toPlace: r.toPlace || '',
+    chPi: r.chPi || '', chHamali: r.chHamali || '', chTol: r.chTol || '', chBilty: r.chBilty || '', chAdv: r.chAdv || '',
+    tax: r.tax || 'none', items: r.items || []
+  };
+}
+function findRecord(id) { return loadRecords().filter(function (r) { return r.id === id; })[0] || null; }
+function billFromRecord(r) { return buildBill(formFromRecord(r)); }
+function partyName(r) { return String(r.consignor || '').trim() || String(r.consignee || '').trim() || 'Party'; }
+function partySub(r) {
+  var bits = [];
+  if (r.consignee && r.consignor) bits.push('पाने वाले: ' + r.consignee);
+  if (r.fromPlace || r.toPlace) bits.push((r.fromPlace || '') + (r.fromPlace && r.toPlace ? ' → ' : '') + (r.toPlace || ''));
+  return bits.join(' · ');
+}
+function custKey(r) { return partyName(r).toLowerCase() + '|' + String(r.consignee || '').trim().toLowerCase(); }
+function itemsSummary(r) {
+  return (r.items || []).map(function (it) {
+    var bits = [String(it.desc || '').trim()];
+    if (it.dag) bits.push(it.dag + ' दाग');
+    if (it.act) bits.push(it.act);
+    return bits.filter(Boolean).join(' ');
+  }).filter(Boolean).join('; ');
+}
+function updatePayUI() {
+  var rec = currentRecordId ? findRecord(currentRecordId) : null;
+  var b = $('payToggle');
+  if (!rec) { b.style.display = 'none'; $('savedNote').textContent = ''; return; }
+  b.style.display = '';
+  var paid = rec.s === 'p';
+  b.className = 'btn ' + (paid ? 'paidbtn' : 'unpaidbtn');
+  b.textContent = paid ? '✓ जमा Paid — tap to mark बाकी' : '⏳ बाकी Unpaid — tap to mark जमा';
+  $('savedNote').textContent = 'Saved in Records on this phone · रिकॉर्ड में सेव';
+}
+$('payToggle').addEventListener('click', function () {
+  if (!currentRecordId) return;
+  var recs = loadRecords();
+  recs.forEach(function (r) { if (r.id === currentRecordId) r.s = r.s === 'p' ? 'u' : 'p'; });
+  saveRecords(recs);
+  updatePayUI();
+});
+function renderRecords() {
+  var recs = loadRecords();
+  var unpaid = recs.filter(function (r) { return r.s !== 'p'; });
+  var unpaidTotal = unpaid.reduce(function (a, r) { return a + num(r.total); }, 0);
+  $('unpaidTotal').textContent = fmtINR(unpaidTotal);
+  var custs = {}; unpaid.forEach(function (r) { custs[custKey(r)] = 1; });
+  var nc = Object.keys(custs).length;
+  $('unpaidCount').textContent = unpaid.length + (unpaid.length === 1 ? ' bilty' : ' bilties') + ' · ' + nc + (nc === 1 ? ' party' : ' parties');
+  document.querySelectorAll('#recFilters button').forEach(function (b) { b.classList.toggle('on', b.dataset.f === recFilter); });
+  var list = recs.filter(function (r) { return recFilter === 'all' || (recFilter === 'paid' ? r.s === 'p' : r.s !== 'p'); });
+  list.sort(function (a, b) { return (b.ts || 0) - (a.ts || 0); });
+  var groups = [], byKey = {};
+  list.forEach(function (r) {
+    var k = custKey(r);
+    if (!byKey[k]) { byKey[k] = { key:k, name: partyName(r), sub: partySub(r), recs: [], unpaid: 0 }; groups.push(byKey[k]); }
+    byKey[k].recs.push(r);
+    if (r.s !== 'p') byKey[k].unpaid += num(r.total);
+  });
+  var html = groups.map(function (g) {
+    var head = '<div class="ch"><div><div class="cn">' + esc(g.name) + '</div><div class="cd">' + esc(g.sub) + '</div></div>' +
+      (g.unpaid > 0 ? '<div class="cu">बाकी<b>' + fmtINR(g.unpaid) + '</b></div>' : '<div class="cu paid">✓<b>जमा</b></div>') + '</div>';
+    var rows = g.recs.map(function (r) {
+      var paid = r.s === 'p';
+      return '<div class="rec" data-id="' + esc(r.id) + '"><div class="r1"><span class="dt">' + esc(fmtDate(r.date)) + (r.biltyNo ? ' · बिल्टी ' + esc(r.biltyNo) : '') +
+        '<span class="badge ' + (paid ? 'p' : 'u') + '">' + (paid ? 'जमा Paid' : 'बाकी Unpaid') + '</span></span><span class="amt">' + fmtINR(r.total) + '</span></div>' +
+        '<div class="r2">' + esc(itemsSummary(r)) + (r.truckNo ? ' · ट्रक ' + esc(r.truckNo) : '') + '</div>' +
+        '<div class="rb"><button type="button" class="btn ' + (paid ? 'unpaidbtn' : 'paidbtn') + '" data-act="toggle">' + (paid ? 'Mark बाकी' : 'Mark जमा Paid') + '</button>' +
+        '<button type="button" class="btn secondary" data-act="open">Open</button>' +
+        '<button type="button" class="btn danger" data-act="del">Delete</button></div></div>';
+    }).join('');
+    return '<div class="cust">' + head + rows + '</div>';
+  }).join('');
+  $('recList').innerHTML = html || '<div class="empty">' + (recs.length ? 'No ' + (recFilter === 'paid' ? 'paid' : 'unpaid') + ' bilties.' : 'No saved bilties yet.<br>Bilties are saved here when you tap Generate Bilty.') + '</div>';
+  var bytes = 0;
+  try { bytes = (localStorage.getItem(LS_RECORDS) || '').length * 2; } catch (e) {}
+  $('storageNote').textContent = recs.length + (recs.length === 1 ? ' saved bilty' : ' saved bilties') + ' · about ' + (bytes < 1024 ? bytes + ' bytes' : (bytes / 1024).toFixed(1) + ' KB') + ' · stored only on this phone';
+  $('delPaid').disabled = !recs.some(function (r) { return r.s === 'p'; });
+}
+function showRecords() {
+  document.body.classList.remove('show-bill');
+  document.body.classList.add('show-records');
+  renderRecords();
+  window.scrollTo(0, 0);
+}
+function hideRecords() { document.body.classList.remove('show-records'); window.scrollTo(0, 0); }
+$('recordsBtn').addEventListener('click', showRecords);
+$('billRecordsBtn').addEventListener('click', function () { markGenerated(); showRecords(); });
+$('recBack').addEventListener('click', function () {
+  hideRecords();
+  if (viewingFromRecords && currentBill) document.body.classList.add('show-bill');
+  fitStage();
+});
+document.querySelectorAll('#recFilters button').forEach(function (b) { b.addEventListener('click', function () { recFilter = b.dataset.f; renderRecords(); }); });
+$('recList').addEventListener('click', function (e) {
+  var btn = e.target.closest('button[data-act]');
+  if (!btn) return;
+  var id = btn.closest('.rec').dataset.id;
+  var recs = loadRecords();
+  var rec = recs.filter(function (r) { return r.id === id; })[0];
+  if (!rec) return;
+  var act = btn.dataset.act;
+  if (act === 'toggle') {
+    rec.s = rec.s === 'p' ? 'u' : 'p';
+    saveRecords(recs);
+    renderRecords();
+    if (currentRecordId === id) updatePayUI();
+  } else if (act === 'del') {
+    if (!confirm('Delete this bilty record?\n' + partyName(rec) + ' · ' + fmtDate(rec.date) + ' · ' + fmtINR(rec.total) + '\nयह रिकॉर्ड हटाएं?')) return;
+    saveRecords(recs.filter(function (r) { return r.id !== id; }));
+    if (currentRecordId === id) { currentRecordId = null; updatePayUI(); }
+    renderRecords();
+  } else if (act === 'open') openRecord(rec);
+});
+function showBillView() {
+  $('billHolder').innerHTML = billHTML(currentBill);
+  document.body.classList.remove('show-records');
+  document.body.classList.add('show-bill');
+  window.scrollTo(0, 0);
+  var bill = $('billHolder').querySelector('.bill');
+  $('fallback').style.display = 'none'; $('fallback').innerHTML = '';
+  updatePayUI();
+  setStatus('Preparing download…');
+  var ready = (document.fonts && document.fonts.ready) ? document.fonts.ready : Promise.resolve();
+  ready.then(ensureLibs).then(function () { fitText(bill); fitStage(); return prepareExports(); })
+    .then(function () { setStatus('Ready. Tap Download to save the bilty.', 'ok'); })
+    .catch(function (e) { console.warn(e); fitText(bill); fitStage(); setStatus('Could not prepare file: ' + ((e && e.message) || e), 'bad'); });
+  fitText(bill); fitStage();
+}
+function openRecord(rec) {
+  currentBill = billFromRecord(rec);
+  currentRecordId = rec.id;
+  generatedInvNo = null;
+  viewingFromRecords = true;
+  showBillView();
+}
+$('delPaid').addEventListener('click', function () {
+  var recs = loadRecords();
+  var paid = recs.filter(function (r) { return r.s === 'p'; });
+  if (!paid.length) return;
+  if (!confirm('Delete ' + paid.length + ' paid (जमा) record' + (paid.length > 1 ? 's' : '') + '? Unpaid (बाकी) records will be kept.\nजमा रिकॉर्ड हटाएं?')) return;
+  saveRecords(recs.filter(function (r) { return r.s !== 'p'; }));
+  if (currentRecordId && paid.some(function (r) { return r.id === currentRecordId; })) { currentRecordId = null; updatePayUI(); }
+  renderRecords();
+});
+function csvCell(v) { v = String(v == null ? '' : v); return /[",\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; }
+function recordsCSV() {
+  var rows = [['Date','Bilty No','Consignor','Consignee','From','To','Truck','Goods','Total','Payment']];
+  loadRecords().sort(function (a, b) { return (b.ts || 0) - (a.ts || 0); }).forEach(function (r) {
+    rows.push([fmtDate(r.date), r.biltyNo, r.consignor, r.consignee, r.fromPlace, r.toPlace, r.truckNo, itemsSummary(r), r.total, r.s === 'p' ? 'Paid (जमा)' : 'Unpaid (बाकी)']);
+  });
+  return '\ufeff' + rows.map(function (r) { return r.map(csvCell).join(','); }).join('\r\n');
+}
+$('exportCsv').addEventListener('click', function () { saveBlob(new Blob([recordsCSV()], { type: 'text/csv;charset=utf-8' }), 'SaiKripa-Records-' + todayISO() + '.csv'); });
+$('exportJson').addEventListener('click', function () {
+  saveBlob(new Blob([JSON.stringify({ app: 'Sai Kripa Transport Bilty', exported: new Date().toISOString(), records: loadRecords() }, null, 1)], { type: 'application/json' }), 'SaiKripa-Records-' + todayISO() + '.json');
+});
+
+var draft = null;
+try { draft = JSON.parse(lsGet(LS_DRAFT, 'null')); } catch (e) {}
+if (draft && draft.items) applyForm(draft); else applyForm({});
+if (!$('biltyDate').value) $('biltyDate').value = todayISO();
+if ('serviceWorker' in navigator && location.protocol.indexOf('http') === 0) {
+  window.addEventListener('load', function () { navigator.serviceWorker.register('sw.js').catch(function () {}); });
+}
+window.SK = { records: loadRecords, compute: computeFrom, billHTML: billHTML, ex: function () { return ex; }, bill: function () { return currentBill; } };
+})();
+</script>
+</body>
+</html>
